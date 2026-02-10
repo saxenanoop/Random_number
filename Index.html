@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Physical Computing • Random Pulse 1–8</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
+      color: #e0e7ff;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.2rem;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 3.2rem;
+      margin: 0;
+      background: linear-gradient(90deg, #a5b4fc, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 20px rgba(165, 180, 252, 0.5);
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #94a3b8;
+      margin-top: 0.4rem;
+      letter-spacing: 1px;
+    }
+
+    .pulse-display {
+      font-size: 9rem;
+      font-weight: 900;
+      min-width: 180px;
+      text-align: center;
+      color: #e0e7ff;
+      background: rgba(30, 41, 59, 0.7);
+      padding: 1.2rem 2.8rem;
+      border-radius: 24px;
+      box-shadow: 
+        0 10px 40px rgba(0,0,0,0.7),
+        inset 0 0 25px rgba(99, 102, 241, 0.15);
+      border: 3px solid #6366f1;
+      transition: all 0.4s ease;
+      transform: scale(1);
+    }
+
+    .pulse-display:active {
+      transform: scale(0.96);
+    }
+
+    .controls {
+      display: flex;
+      gap: 1.8rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      font-size: 1.4rem;
+      padding: 1.1rem 2.6rem;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.25s;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+
+    .btn-pulse {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      color: white;
+    }
+
+    .btn-pulse:hover {
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-reset {
+      background: #475569;
+      color: #e2e8f0;
+    }
+
+    .btn-reset:hover {
+      background: #334155;
+      transform: translateY(-2px);
+    }
+
+    .history-panel {
+      max-width: 580px;
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 1.15rem;
+      padding: 1rem;
+      background: rgba(30, 41, 59, 0.4);
+      border-radius: 16px;
+      border: 1px solid #334155;
+    }
+
+    .history-panel span {
+      color: #c084fc;
+      font-weight: 700;
+    }
+
+    footer {
+      margin-top: 3rem;
+      font-size: 0.95rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Physical Computing</h1>
+    <div class="subtitle">Random Pulse Generator • 1–8 • No Consecutive Repeats</div>
+  </header>
+
+  <div class="pulse-display" id="display">?</div>
+
+  <div class="controls">
+    <button class="btn-pulse" onclick="generatePulse()">Trigger Pulse</button>
+    <button class="btn-reset" onclick="reset()">Reset System</button>
+  </div>
+
+  <div class="history-panel">
+    Pulse History: <span id="history">—</span>
+  </div>
+
+  <footer>
+    Physical Computing Lab — Non-repeating random signal generator
+  </footer>
+
+  <script>
+    let lastPulse = null;
+    let pulseHistory = [];
+
+    function generatePulse() {
+      let value;
+      do {
+        value = Math.floor(Math.random() * 8) + 1;
+      } while (value === lastPulse);
+
+      lastPulse = value;
+      pulseHistory.push(value);
+
+      // Keep only the last 10 pulses visible
+      if (pulseHistory.length > 10) {
+        pulseHistory.shift();
+      }
+
+      document.getElementById('display').textContent = value;
+      document.getElementById('history').textContent = 
+        pulseHistory.length === 1 ? value : pulseHistory.join(" → ");
+    }
+
+    function reset() {
+      lastPulse = null;
+      pulseHistory = [];
+      document.getElementById('display').textContent = "?";
+      document.getElementById('history').textContent = "—";
+    }
+
+    // Uncomment to start with first random value on load
+    // window.onload = generatePulse;
+  </script>
+
+</body>
+</html>
