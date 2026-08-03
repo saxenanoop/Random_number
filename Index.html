@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Physical Computing • Random Pulse 1–8</title>
+  <title>Physical Computing • Random Pulse Generator</title>
   <style>
+    * { box-sizing: border-box; }
+
     body {
       font-family: 'Segoe UI', system-ui, sans-serif;
       background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
@@ -15,17 +17,18 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2.2rem;
+      gap: 2rem;
+      padding: 3rem 1.5rem;
       overflow-x: hidden;
     }
 
     header {
       text-align: center;
-      margin-bottom: 1rem;
+      margin-bottom: 0.5rem;
     }
 
     h1 {
-      font-size: 3.2rem;
+      font-size: 3rem;
       margin: 0;
       background: linear-gradient(90deg, #a5b4fc, #c084fc, #f472b6);
       -webkit-background-clip: text;
@@ -35,31 +38,97 @@
     }
 
     .subtitle {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       color: #94a3b8;
       margin-top: 0.4rem;
       letter-spacing: 1px;
     }
 
+    /* ---- Settings panel ---- */
+    .settings-panel {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 1.4rem 1.8rem;
+      max-width: 680px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      min-width: 130px;
+    }
+
+    .field.wide {
+      min-width: 220px;
+      flex: 1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: #a5b4fc;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      font-size: 1.05rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #e0e7ff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+      border-color: #8b5cf6;
+    }
+
+    .range-fields {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .error-msg {
+      color: #f87171;
+      font-size: 0.9rem;
+      min-height: 1.2em;
+      max-width: 580px;
+      text-align: center;
+    }
+
+    /* ---- Pulse display ---- */
     .pulse-display {
-      font-size: 9rem;
+      font-size: 8rem;
       font-weight: 900;
       min-width: 180px;
       text-align: center;
       color: #e0e7ff;
       background: rgba(30, 41, 59, 0.7);
-      padding: 1.2rem 2.8rem;
+      padding: 1.1rem 2.6rem;
       border-radius: 24px;
-      box-shadow: 
+      box-shadow:
         0 10px 40px rgba(0,0,0,0.7),
         inset 0 0 25px rgba(99, 102, 241, 0.15);
       border: 3px solid #6366f1;
-      transition: all 0.4s ease;
+      transition: all 0.25s ease;
       transform: scale(1);
     }
 
-    .pulse-display:active {
-      transform: scale(0.96);
+    .pulse-display.pulse-anim {
+      transform: scale(0.95);
+      border-color: #c084fc;
     }
 
     .controls {
@@ -70,8 +139,8 @@
     }
 
     button {
-      font-size: 1.4rem;
-      padding: 1.1rem 2.6rem;
+      font-size: 1.3rem;
+      padding: 1rem 2.4rem;
       border: none;
       border-radius: 14px;
       cursor: pointer;
@@ -85,10 +154,16 @@
       color: white;
     }
 
-    .btn-pulse:hover {
+    .btn-pulse:hover:not(:disabled) {
       background: linear-gradient(90deg, #4f46e5, #7c3aed);
       transform: translateY(-3px);
       box-shadow: 0 12px 30px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-pulse:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .btn-reset {
@@ -105,11 +180,12 @@
       max-width: 580px;
       text-align: center;
       color: #cbd5e1;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       padding: 1rem;
       background: rgba(30, 41, 59, 0.4);
       border-radius: 16px;
       border: 1px solid #334155;
+      word-break: break-word;
     }
 
     .history-panel span {
@@ -117,10 +193,16 @@
       font-weight: 700;
     }
 
-    footer {
-      margin-top: 3rem;
+    .range-info {
       font-size: 0.95rem;
       color: #64748b;
+    }
+
+    footer {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #64748b;
+      text-align: center;
     }
   </style>
 </head>
@@ -128,13 +210,31 @@
 
   <header>
     <h1>Physical Computing</h1>
-    <div class="subtitle">Random Pulse Generator • 1–8 • No Consecutive Repeats</div>
+    <div class="subtitle">Random Pulse Generator • Custom Range • No Consecutive Repeats</div>
   </header>
+
+  <div class="settings-panel">
+    <div class="field">
+      <label for="minVal">Min</label>
+      <input type="number" id="minVal" value="1" />
+    </div>
+    <div class="field">
+      <label for="maxVal">Max</label>
+      <input type="number" id="maxVal" value="8" />
+    </div>
+    <div class="field wide">
+      <label for="excludeVal">Exclude numbers (comma separated)</label>
+      <input type="text" id="excludeVal" placeholder="e.g. 3, 5" />
+    </div>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+  <div class="range-info" id="rangeInfo">Range: 1–8 · No exclusions</div>
 
   <div class="pulse-display" id="display">?</div>
 
   <div class="controls">
-    <button class="btn-pulse" onclick="generatePulse()">Trigger Pulse</button>
+    <button class="btn-pulse" id="pulseBtn" onclick="generatePulse()">Trigger Pulse</button>
     <button class="btn-reset" onclick="reset()">Reset System</button>
   </div>
 
@@ -150,34 +250,108 @@
     let lastPulse = null;
     let pulseHistory = [];
 
+    const minInput = document.getElementById('minVal');
+    const maxInput = document.getElementById('maxVal');
+    const excludeInput = document.getElementById('excludeVal');
+    const errorMsg = document.getElementById('errorMsg');
+    const rangeInfo = document.getElementById('rangeInfo');
+    const display = document.getElementById('display');
+    const pulseBtn = document.getElementById('pulseBtn');
+
+    // Re-validate whenever settings change, and reset the sequence
+    // since the pool of valid numbers has changed.
+    [minInput, maxInput, excludeInput].forEach(el => {
+      el.addEventListener('input', () => {
+        reset();
+        validateSettings();
+      });
+    });
+
+    function parseExcluded() {
+      return excludeInput.value
+        .split(',')
+        .map(s => s.trim())
+        .filter(s => s.length > 0)
+        .map(Number)
+        .filter(n => !Number.isNaN(n));
+    }
+
+    function getPool() {
+      const min = parseInt(minInput.value, 10);
+      const max = parseInt(maxInput.value, 10);
+      const excluded = parseExcluded();
+
+      if (Number.isNaN(min) || Number.isNaN(max) || min > max) {
+        return { pool: [], min, max, excluded };
+      }
+
+      const pool = [];
+      for (let n = min; n <= max; n++) {
+        if (!excluded.includes(n)) pool.push(n);
+      }
+      return { pool, min, max, excluded };
+    }
+
+    function validateSettings() {
+      const { pool, min, max, excluded } = getPool();
+      errorMsg.textContent = '';
+      pulseBtn.disabled = false;
+
+      if (Number.isNaN(min) || Number.isNaN(max)) {
+        errorMsg.textContent = 'Please enter valid min and max numbers.';
+        pulseBtn.disabled = true;
+      } else if (min > max) {
+        errorMsg.textContent = 'Min cannot be greater than Max.';
+        pulseBtn.disabled = true;
+      } else if (pool.length === 0) {
+        errorMsg.textContent = 'All numbers in this range are excluded — nothing left to generate.';
+        pulseBtn.disabled = true;
+      }
+
+      const excludedText = excluded.length ? `Excluding: ${excluded.join(', ')}` : 'No exclusions';
+      rangeInfo.textContent = `Range: ${Number.isNaN(min) ? '?' : min}–${Number.isNaN(max) ? '?' : max} · ${excludedText}`;
+    }
+
     function generatePulse() {
-      let value;
-      do {
-        value = Math.floor(Math.random() * 8) + 1;
-      } while (value === lastPulse);
+      const { pool } = getPool();
+
+      if (pool.length === 0) {
+        validateSettings();
+        return;
+      }
+
+      // If only one valid number exists, we can't avoid repeats forever —
+      // allow the repeat in that edge case rather than looping forever.
+      let candidates = pool;
+      if (pool.length > 1) {
+        candidates = pool.filter(n => n !== lastPulse);
+      }
+
+      const value = candidates[Math.floor(Math.random() * candidates.length)];
 
       lastPulse = value;
       pulseHistory.push(value);
 
-      // Keep only the last 10 pulses visible
       if (pulseHistory.length > 10) {
         pulseHistory.shift();
       }
 
-      document.getElementById('display').textContent = value;
-      document.getElementById('history').textContent = 
+      display.textContent = value;
+      display.classList.add('pulse-anim');
+      setTimeout(() => display.classList.remove('pulse-anim'), 200);
+
+      document.getElementById('history').textContent =
         pulseHistory.length === 1 ? value : pulseHistory.join(" → ");
     }
 
     function reset() {
       lastPulse = null;
       pulseHistory = [];
-      document.getElementById('display').textContent = "?";
+      display.textContent = "?";
       document.getElementById('history').textContent = "—";
     }
 
-    // Uncomment to start with first random value on load
-    // window.onload = generatePulse;
+    validateSettings();
   </script>
 
 </body>
